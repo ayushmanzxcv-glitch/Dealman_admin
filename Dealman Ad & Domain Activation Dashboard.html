@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dealman — Ad Campaign & Domain Activation Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+    }
+    /* Custom scrollbar for sleek SaaS look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background: currentColor;
+      animation: pulseRing 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity" onclick="toggleMobileSidebar()"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-950 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out border-r border-slate-800">
+      <!-- Brand Header -->
+      <div class="h-16 px-6 flex items-center justify-between border-b border-slate-800/80">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/30">
+            D
+          </div>
+          <div>
+            <span class="text-white font-bold text-lg tracking-tight block leading-none">Dealman</span>
+            <span class="text-[11px] text-indigo-400 font-medium tracking-wider uppercase">Ad & Domain Ops</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <div class="px-4 pt-5 pb-2">
+        <p class="px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Workspace Views</p>
+        <nav class="space-y-1" id="nav-tabs">
+          <button onclick="switchSection('workspace')" data-nav="workspace" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <span>Client Workspace</span>
+          </button>
+          <button onclick="switchSection('campaigns')" data-nav="campaigns" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+            <span>All Ad Campaigns</span>
+            <span id="sidebar-active-count" class="ml-auto text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">5/6</span>
+          </button>
+          <button onclick="switchSection('domains')" data-nav="domains" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            <span>Domain & DNS</span>
+          </button>
+          <button onclick="switchSection('otps')" data-nav="otps" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>OTP Verification Center</span>
+          </button>
+          <button onclick="switchSection('analytics')" data-nav="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span>Agency Analytics</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Client Companies Directory List in Sidebar -->
+      <div class="px-4 pt-3 pb-4 flex-1 overflow-y-auto">
+        <div class="flex items-center justify-between px-2 mb-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Client Companies (6)</p>
+          <span class="text-[10px] text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded">INR ₹</span>
+        </div>
+        <div id="company-sidebar-list" class="space-y-1.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Agency Footer Status -->
+      <div class="p-4 border-t border-slate-800/80 bg-slate-900/50">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300 font-bold text-xs">
+            DM
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-white truncate">Dealman Media Ops</p>
+            <p class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+              Meta Business Partner
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="header-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Ashoka Group of Companies</h1>
+              <span id="header-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                Standby / Action Required
+              </span>
+            </div>
+            <p id="header-subtitle" class="text-xs text-slate-500 hidden sm:block">Case Scenario: Activate ₹300/day Meta Ads, Social Channels, ashokagroup.io & OTPs</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Quick Jump to Ashoka Case Scenario -->
+          <button id="quick-ashoka-btn" onclick="selectCompany('ashoka')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span>Ashoka Case Scenario</span>
+          </button>
+
+          <button onclick="resetDemoState()" title="Reset Case Scenario" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all text-xs font-medium flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden md:inline">Reset Scenario</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Horizontal Quick Client Switcher Bar (Mobile & Desktop friendly) -->
+      <div class="bg-slate-50 border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2.5 overflow-x-auto">
+        <div class="flex items-center gap-2 min-w-max" id="top-company-pills">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Dynamic Main View Container -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <!-- Populated dynamically via JS -->
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL DATA & APPLICATION STATE
+    // =========================================================================
+    const INITIAL_COMPANIES = [
+      {
+        id: 'ashoka',
+        name: 'Ashoka Group of Companies',
+        industry: 'Conglomerate & Real Estate',
+        isCaseScenario: true,
+        status: 'standby', // 'standby' | 'active'
+        budgetPerDay: 300,
+        currency: '₹',
+        platforms: ['Meta Ads (Instagram + Facebook)'],
+        instagram: {
+          handle: '@ashokagroup_official',
+          followers: '14.2K',
+          connected: false, // false = Standby Mode, true = Active
+        },
+        facebook: {
+          pageName: 'Ashoka Group of Companies',
+          adAccountId: 'ACT-88492014',
+          connected: false, // false = Standby Mode, true = Active
+        },
+        domain: {
+          name: 'ashokagroup.io',
+          status: 'purchased_inactive', // 'purchased_inactive' | 'activating' | 'active'
+          registrar: 'GoDaddy / Cloudflare DNS',
+          ssl: false,
+          dnsRecords: [
+            { type: 'A', host: '@', value: '76.76.21.21', verified: false },
+            { type: 'CNAME', host: 'www', value: 'cname.dealman-edge.io', verified: false },
+            { type: 'TXT', host: '_meta-domain', value: 'facebook-domain-verification=ashoka992x', verified: false },
+          ],
+        },
+        otps: {
+          generated: false,
+          shared: false,
+          items: [
+            {
+              id: 'otp_meta',
+              label: 'Meta Business Manager & Ad Account Activation OTP',
+              recipient: '+91 98201 •••42 (Ashoka Admin)',
+              code: '492816',
+              enteredCode: '',
+              verified: false,
+            },
+            {
+              id: 'otp_social',
+              label: 'Instagram & Facebook Page Linking OTP',
+              recipient: 'admin@ashokagroup.io',
+              code: '738204',
+              enteredCode: '',
+              verified: false,
+            },
+            {
+              id: 'otp_domain',
+              label: 'ashokagroup.io Custom Domain & SSL Verification OTP',
+              recipient: '+91 98201 •••42 (Domain Registrar)',
+              code: '615930',
+              enteredCode: '',
+              verified: false,
+            },
+          ],
+        },
+        metrics: {
+          impressions: '0',
+          clicks: '0',
+          leads: '0',
+          ctr: '0.00%',
+          spendToday: '₹0',
+        },
+        logs: [
+          { time: '08:30 AM', text: 'Custom domain ashokagroup.io purchased and linked to Dealman workspace.' },
+          { time: '08:35 AM', text: 'Instagram (@ashokagroup_official) & Facebook Page placed in Standby Mode awaiting OTP & ₹300/day budget activation.' },
+        ],
+      },
+      {
+        id: 'royal-solar',
+        name: 'Royal Solar',
+        industry: 'Renewable Energy & Rooftop Solar',
+        isCaseScenario: false,
+        status: 'active',
+        budgetPerDay: 850,
+        currency: '₹',
+        platforms: ['Meta Ads (Lead Forms)'],
+        instagram: { handle: '@royalsolar_india', followers: '28.4K', connected: true },
+        facebook: { pageName: 'Royal Solar Energy Solutions', adAccountId: 'ACT-44102931', connected: true },
+        domain: { name: 'royalsolar.in', status: 'active', registrar: 'Cloudflare', ssl: true },
+        metrics: { impressions: '18,420', clicks: '612', leads: '34', ctr: '3.32%', spendToday: '₹690' },
+        campaigns: [
+          { name: 'PM Surya Ghar Subsidy Lead Gen', status: 'Active', budget: '₹550/day', results: '24 Leads', cpl: '₹22.9' },
+          { name: 'Commercial Solar Plant Retargeting', status: 'Active', budget: '₹300/day', results: '10 Leads', cpl: '₹30.0' },
+        ],
+      },
+      {
+        id: 'aahil-services',
+        name: 'Aahil Services',
+        industry: 'Home Maintenance & B2B Facility',
+        isCaseScenario: false,
+        status: 'active',
+        budgetPerDay: 600,
+        currency: '₹',
+        platforms: ['Meta Ads', 'Google Search Ads'],
+        instagram: { handle: '@aahilservices', followers: '9.8K', connected: true },
+        facebook: { pageName: 'Aahil Services Official', adAccountId: 'ACT-55910283', connected: true },
+        domain: { name: 'aahilservices.com', status: 'active', registrar: 'Namecheap', ssl: true },
+        metrics: { impressions: '14,190', clicks: '540', leads: '29', ctr: '3.80%', spendToday: '₹485' },
+        campaigns: [
+          { name: 'AC & Deep Cleaning Instant Booking', status: 'Active', budget: '₹350/day', results: '19 Bookings', cpl: '₹18.4' },
+          { name: 'Google Search — Emergency Electrician', status: 'Active', budget: '₹250/day', results: '10 Calls', cpl: '₹25.0' },
+        ],
+      },
+      {
+        id: 'bharat-hosiery',
+        name: 'Bharat Hosiery',
+        industry: 'Apparel & Knitwear Manufacturing',
+        isCaseScenario: false,
+        status: 'active',
+        budgetPerDay: 1200,
+        currency: '₹',
+        platforms: ['Instagram Catalog Ads', 'Facebook Shop'],
+        instagram: { handle: '@bharathosiery_official', followers: '52.1K', connected: true },
+        facebook: { pageName: 'Bharat Hosiery Mills', adAccountId: 'ACT-77319044', connected: true },
+        domain: { name: 'bharathosiery.co.in', status: 'active', registrar: 'GoDaddy', ssl: true },
+        metrics: { impressions: '41,800', clicks: '1,490', leads: '86 Orders', ctr: '3.56%', spendToday: '₹980' },
+        campaigns: [
+          { name: 'Winter Thermal Collection DPA Catalog', status: 'Active', budget: '₹800/day', results: '61 Purchases', cpl: '₹13.1' },
+          { name: 'Wholesale Distributor Inquiry Campaign', status: 'Active', budget: '₹400/day', results: '25 Inquiries', cpl: '₹16.0' },
+        ],
+      },
+      {
+        id: 'laxman-das',
+        name: 'Laxman Das Tolaram Das',
+        industry: 'Heritage Wholesale & Agro Traders',
+        isCaseScenario: false,
+        status: 'active',
+        budgetPerDay: 450,
+        currency: '₹',
+        platforms: ['Meta Local Reach & WhatsApp Ads'],
+        instagram: { handle: '@ldtd_traders', followers: '6.4K', connected: true },
+        facebook: { pageName: 'Laxman Das Tolaram Das & Sons', adAccountId: 'ACT-33019284', connected: true },
+        domain: { name: 'laxmandastolaramdas.in', status: 'active', registrar: 'BigRock', ssl: true },
+        metrics: { impressions: '22,600', clicks: '430', leads: '41 WhatsApp Chats', ctr: '1.90%', spendToday: '₹390' },
+        campaigns: [
+          { name: 'Festive Bulk Order Click-to-WhatsApp', status: 'Active', budget: '₹300/day', results: '31 Chats', cpl: '₹9.6' },
+          { name: 'Local Mandi Radius Brand Awareness', status: 'Active', budget: '₹150/day', results: '14.2K Reach', cpl: '₹10.5 CPM' },
+        ],
+      },
+      {
+        id: 'das-construction',
+        name: 'Das Construction',
+        industry: 'Civil Infrastructure & Commercial Projects',
+        isCaseScenario: false,
+        status: 'active',
+        budgetPerDay: 950,
+        currency: '₹',
+        platforms: ['Meta Lead Gen Ads', 'Instagram Reels'],
+        instagram: { handle: '@dasconstruction_infra', followers: '19.7K', connected: true },
+        facebook: { pageName: 'Das Construction & Developers', adAccountId: 'ACT-90128475', connected: true },
+        domain: { name: 'dasconstruction.in', status: 'active', registrar: 'Cloudflare', ssl: true },
+        metrics: { impressions: '26,350', clicks: '780', leads: '22 Site Visits', ctr: '2.96%', spendToday: '₹810' },
+        campaigns: [
+          { name: 'Turnkey Villa & Commercial Contract Leads', status: 'Active', budget: '₹650/day', results: '15 Leads', cpl: '₹43.3' },
+          { name: 'Completed Highway & Bridge Showcase', status: 'Active', budget: '₹300/day', results: '7 Inquiries', cpl: '₹42.8' },
+        ],
+      },
+    ];
+
+    let state = {
+      companies: JSON.parse(JSON.stringify(INITIAL_COMPANIES)),
+      selectedCompanyId: 'ashoka',
+      activeSection: 'workspace', // 'workspace' | 'campaigns' | 'domains' | 'otps' | 'analytics'
+    };
+
+    // =========================================================================
+    // 2. UTILITY & NOTIFICATION HELPERS
+    // =========================================================================
+    function getSelectedCompany() {
+      return state.companies.find((c) => c.id === state.selectedCompanyId) || state.companies[0];
+    }
+
+    function getAshoka() {
+      return state.companies.find((c) => c.id === 'ashoka');
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+      const styles = {
+        success: 'bg-emerald-950 text-white border-emerald-700',
+        warning: 'bg-amber-950 text-white border-amber-700',
+        error: 'bg-rose-950 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700',
+      };
+      const icons = {
+        success: `<svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        warning: `<svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+        error: `<svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        info: `<svg class="w-5 h-5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+      };
+
+      const toast = document.createElement('div');
+      toast.id = id;
+      toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        ${icons[type] || icons.info}
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold tracking-tight">${title}</p>
+          <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function copyTextToClipboard(text, label) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied & Ready to Share', `${label}: ${text} copied to clipboard.`, 'success');
+      } catch (err) {
+        showToast('Copy Ready', `${label}: ${text}`, 'info');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const isHidden = sidebar.classList.contains('-translate-x-full');
+      if (isHidden) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 3. ASHOKA CASE SCENARIO INTERACTIVE ACTIONS
+    // =========================================================================
+    function updateAshokaBudget(val) {
+      const ashoka = getAshoka();
+      const parsed = Math.max(100, parseInt(val, 10) || 300);
+      ashoka.budgetPerDay = parsed;
+      renderAll();
+    }
+
+    function toggleSocialConnection(platform) {
+      const ashoka = getAshoka();
+      if (platform === 'instagram') {
+        ashoka.instagram.connected = !ashoka.instagram.connected;
+        const statusLabel = ashoka.instagram.connected ? 'Active & Connected' : 'Standby Mode';
+        ashoka.logs.unshift({
+          time: getCurrentTimeStr(),
+          text: `Instagram (${ashoka.instagram.handle}) switched to ${statusLabel}.`,
+        });
+        showToast(
+          ashoka.instagram.connected ? 'Instagram Connected' : 'Instagram on Standby',
+          `${ashoka.instagram.handle} is now ${statusLabel}.`,
+          ashoka.instagram.connected ? 'success' : 'warning'
+        );
+      } else if (platform === 'facebook') {
+        ashoka.facebook.connected = !ashoka.facebook.connected;
+        const statusLabel = ashoka.facebook.connected ? 'Active & Connected' : 'Standby Mode';
+        ashoka.logs.unshift({
+          time: getCurrentTimeStr(),
+          text: `Facebook Page (${ashoka.facebook.pageName}) switched to ${statusLabel}.`,
+        });
+        showToast(
+          ashoka.facebook.connected ? 'Facebook Page Connected' : 'Facebook on Standby',
+          `${ashoka.facebook.pageName} (${ashoka.facebook.adAccountId}) is now ${statusLabel}.`,
+          ashoka.facebook.connected ? 'success' : 'warning'
+        );
+      }
+      renderAll();
+    }
+
+    function activateAshokaDomain() {
+      const ashoka = getAshoka();
+      if (ashoka.domain.status === 'active') return;
+
+      ashoka.domain.status = 'activating';
+      renderAll();
+      showToast('Verifying DNS & SSL...', 'Propagating A, CNAME, and Meta TXT records for ashokagroup.io', 'info');
+
+      setTimeout(() => {
+        ashoka.domain.status = 'active';
+        ashoka.domain.ssl = true;
+        ashoka.domain.dnsRecords.forEach((r) => (r.verified = true));
+        ashoka.logs.unshift({
+          time: getCurrentTimeStr(),
+          text: 'Custom domain ashokagroup.io verified & activated with SSL certificate.',
+        });
+        showToast('Domain Active (SSL Secured)', 'ashokagroup.io is now live and verified with Meta Business Manager.', 'success');
+        renderAll();
+      }, 900);
+    }
+
+    function generateAndShareOTPs() {
+      const ashoka = getAshoka();
+      // Generate fresh realistic 6-digit OTPs
+      ashoka.otps.items.forEach((item) => {
+        item.code = Math.floor(100000 + Math.random() * 900000).toString();
+      });
+      ashoka.otps.generated = true;
+      ashoka.otps.shared = true;
+
+      const summary = ashoka.otps.items.map((i) => `${i.label}: ${i.code}`).join(' | ');
+      copyTextToClipboard(summary, 'All 3 Ashoka Activation OTPs');
+
+      ashoka.logs.unshift({
+        time: getCurrentTimeStr(),
+        text: 'Generated & shared 3 verification OTPs (Meta Ads, Instagram/FB Link, ashokagroup.io DNS).',
+      });
+      renderAll();
+    }
+
+    function updateOtpInput(otpId, value) {
+      const ashoka = getAshoka();
+      const item = ashoka.otps.items.find((o) => o.id === otpId);
+      if (item) {
+        item.enteredCode = value.replace(/\D/g, '').slice(0, 6);
+        if (item.enteredCode === item.code) {
+          verifySingleOtp(otpId);
+        }
+      }
+    }
+
+    function verifySingleOtp(otpId) {
+      const ashoka = getAshoka();
+      const item = ashoka.otps.items.find((o) => o.id === otpId);
+      if (!item) return;
+
+      item.enteredCode = item.code;
+      item.verified = true;
+      ashoka.logs.unshift({
+        time: getCurrentTimeStr(),
+        text: `Verified OTP (${item.code}) for ${item.label}.`,
+      });
+      showToast('OTP Verified', `${item.label} confirmed.`, 'success');
+      renderAll();
+    }
+
+    function verifyAllOtpsQuickly() {
+      const ashoka = getAshoka();
+      if (!ashoka.otps.generated) {
+        generateAndShareOTPs();
+      }
+      ashoka.otps.items.forEach((item) => {
+        item.enteredCode = item.code;
+        item.verified = true;
+      });
+      ashoka.logs.unshift({
+        time: getCurrentTimeStr(),
+        text: 'All 3 verification OTPs confirmed and authenticated.',
+      });
+      showToast('All OTPs Verified', 'Meta Ads, Social Linking, and Domain OTPs are 100% verified.', 'success');
+      renderAll();
+    }
+
+    function launchAshokaAds() {
+      const ashoka = getAshoka();
+      const isBudgetOk = ashoka.budgetPerDay >= 100;
+      const isIgOk = ashoka.instagram.connected;
+      const isFbOk = ashoka.facebook.connected;
+      const isDomainOk = ashoka.domain.status === 'active';
+      const areOtpsOk = ashoka.otps.items.every((o) => o.verified);
+
+      if (!isBudgetOk || !isIgOk || !isFbOk || !isDomainOk || !areOtpsOk) {
+        const missing = [];
+        if (!isIgOk) missing.push('Connect Instagram from Standby');
+        if (!isFbOk) missing.push('Connect Facebook from Standby');
+        if (!isDomainOk) missing.push('Activate ashokagroup.io domain');
+        if (!areOtpsOk) missing.push('Generate & verify all 3 OTPs');
+        showToast('Checklist Incomplete', `Please complete: ${missing.join(' • ')}`, 'warning');
+        return;
+      }
+
+      ashoka.status = 'active';
+      ashoka.metrics = {
+        impressions: '2,480',
+        clicks: '94',
+        leads: '7',
+        ctr: '3.79%',
+        spendToday: `₹${Math.round(ashoka.budgetPerDay * 0.28)}`,
+      };
+      ashoka.campaigns = [
+        {
+          name: 'Ashoka Group Brand & Corporate Showcase (IG + FB)',
+          status: 'Active',
+          budget: `₹${Math.round(ashoka.budgetPerDay * 0.6)}/day`,
+          results: '4 Leads',
+          cpl: '₹21.0',
+        },
+        {
+          name: 'ashokagroup.io Direct Traffic & Inquiry Campaign',
+          status: 'Active',
+          budget: `₹${Math.round(ashoka.budgetPerDay * 0.4)}/day`,
+          results: '3 Leads',
+          cpl: '₹24.5',
+        },
+      ];
+      ashoka.logs.unshift({
+        time: getCurrentTimeStr(),
+        text: `🚀 ALL ADS STARTED! Ashoka Group of Companies is now LIVE at ₹${ashoka.budgetPerDay}/day across Instagram, Facebook & ashokagroup.io.`,
+      });
+
+      showToast(
+        'Process Completed — Ads Are Live!',
+        `Ashoka Group of Companies is running Meta Ads at ₹${ashoka.budgetPerDay}/day on ashokagroup.io.`,
+        'success'
+      );
+      renderAll();
+    }
+
+    function resetDemoState() {
+      state.companies = JSON.parse(JSON.stringify(INITIAL_COMPANIES));
+      state.selectedCompanyId = 'ashoka';
+      state.activeSection = 'workspace';
+      showToast('Case Scenario Reset', 'Ashoka Group of Companies returned to initial Standby state.', 'info');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & SWITCHERS
+    // =========================================================================
+    function selectCompany(companyId) {
+      state.selectedCompanyId = companyId;
+      state.activeSection = 'workspace';
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+      renderAll();
+    }
+
+    function switchSection(sectionId) {
+      state.activeSection = sectionId;
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    function renderSidebarCompanies() {
+      const container = document.getElementById('company-sidebar-list');
+      const activeCount = state.companies.filter((c) => c.status === 'active').length;
+      document.getElementById('sidebar-active-count').textContent = `${activeCount}/${state.companies.length}`;
+
+      container.innerHTML = state.companies
+        .map((c) => {
+          const isSelected = state.selectedCompanyId === c.id && state.activeSection === 'workspace';
+          const isAshokaStandby = c.id === 'ashoka' && c.status !== 'active';
+
+          return `
+            <button onclick="selectCompany('${c.id}')"
+              class="w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-center justify-between gap-2 border ${
+                isSelected
+                  ? 'bg-slate-800/90 border-indigo-500/60 text-white shadow-xs'
+                  : isAshokaStandby
+                  ? 'bg-amber-950/25 border-amber-500/30 text-amber-100 hover:bg-amber-950/40'
+                  : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+              }">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${
+                    c.status === 'active' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+                  }"></span>
+                  <span class="text-xs font-semibold truncate">${c.name}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate pl-4 mt-0.5">
+                  ${c.status === 'active' ? `Live • ₹${c.budgetPerDay}/day` : 'Standby • ₹300/day Setup'}
+                </p>
+              </div>
+              ${
+                isAshokaStandby
+                  ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">Setup</span>`
+                  : `<span class="text-[10px] font-medium text-emerald-400 shrink-0">Live</span>`
+              }
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTopCompanyPills() {
+      const container = document.getElementById('top-company-pills');
+      container.innerHTML = state.companies
+        .map((c) => {
+          const isSelected = state.selectedCompanyId === c.id && state.activeSection === 'workspace';
+          const isActive = c.status === 'active';
+          return `
+            <button onclick="selectCompany('${c.id}')"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                isSelected
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-100'
+              }">
+              <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}"></span>
+              <span>${c.name}</span>
+              <span class="text-[10px] px-1.5 py-0.2 rounded-full ${
+                isSelected
+                  ? 'bg-white/15 text-white'
+                  : isActive
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-amber-50 text-amber-700 font-semibold'
+              }">
+                ${isActive ? `₹${c.budgetPerDay}/d` : 'Standby'}
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderHeaderAndNav() {
+      // Update nav active states
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const navKey = btn.getAttribute('data-nav');
+        if (navKey === state.activeSection) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 transition-all';
+        }
+      });
+
+      const titleEl = document.getElementById('header-title');
+      const badgeEl = document.getElementById('header-badge');
+      const subEl = document.getElementById('header-subtitle');
+      const quickAshokaBtn = document.getElementById('quick-ashoka-btn');
+
+      const ashoka = getAshoka();
+      if (state.selectedCompanyId !== 'ashoka' || state.activeSection !== 'workspace') {
+        quickAshokaBtn.classList.remove('hidden');
+        quickAshokaBtn.classList.add('inline-flex');
+      } else {
+        quickAshokaBtn.classList.add('hidden');
+        quickAshokaBtn.classList.remove('inline-flex');
+      }
+
+      if (state.activeSection === 'workspace') {
+        const company = getSelectedCompany();
+        titleEl.textContent = company.name;
+        if (company.status === 'active') {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+          badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live & Running (₹${company.budgetPerDay}/day)`;
+          subEl.textContent = `${company.industry} • Domain: ${company.domain.name} (SSL Active)`;
+        } else {
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+          badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Standby / Action Required`;
+          subEl.textContent = `Case Scenario: Activate ₹${company.budgetPerDay}/day Meta Ads, Instagram & Facebook, ${company.domain.name} & OTPs`;
+        }
+      } else if (state.activeSection === 'campaigns') {
+        titleEl.textContent = 'All Client Ad Campaigns';
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200';
+        badgeEl.innerHTML = `${state.companies.filter((c) => c.status === 'active').length} of 6 Accounts Live`;
+        subEl.textContent = 'Unified daily spend, Meta/Google ad status, and lead generation across Dealman clients';
+      } else if (state.activeSection === 'domains') {
+        titleEl.textContent = 'Domain & DNS Verification Hub';
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200';
+        badgeEl.innerHTML = `6 Custom Domains`;
+        subEl.textContent = 'Manage SSL certificates, A/CNAME records, and Meta Business domain verification';
+      } else if (state.activeSection === 'otps') {
+        titleEl.textContent = 'OTP Verification & Client Handshake Center';
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+        badgeEl.innerHTML = ashoka.otps.items.every((o) => o.verified) ? 'All Ashoka OTPs Verified' : 'Ashoka OTPs Pending';
+        subEl.textContent = 'Generate, copy, share, and authenticate activation OTPs for client ad accounts and domains';
+      } else if (state.activeSection === 'analytics') {
+        titleEl.textContent = 'Dealman Agency Performance Analytics';
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        badgeEl.innerHTML = `Real-time INR Rollup`;
+        subEl.textContent = 'Cross-client daily ad spend, impressions, clicks, and conversion efficiency';
+      }
+    }
+
+    // =========================================================================
+    // 6. VIEW: ASHOKA GROUP OF COMPANIES CASE SCENARIO WORKSPACE
+    // =========================================================================
+    function renderAshokaWorkspace(ashoka) {
+      const isBudgetReady = ashoka.budgetPerDay >= 100;
+      const isIgReady = ashoka.instagram.connected;
+      const isFbReady = ashoka.facebook.connected;
+      const isDomainReady = ashoka.domain.status === 'active';
+      const verifiedOtpCount = ashoka.otps.items.filter((o) => o.verified).length;
+      const areOtpsReady = verifiedOtpCount === ashoka.otps.items.length;
+
+      const completedSteps = [isBudgetReady, isIgReady, isFbReady, isDomainReady, areOtpsReady].filter(Boolean).length;
+      const totalSteps = 5;
+      const progressPct = Math.round((completedSteps / totalSteps) * 100);
+      const isFullyLive = ashoka.status === 'active';
+
+      const estDailyReachMin = Math.round(ashoka.budgetPerDay * 8.5).toLocaleString('en-IN');
+      const estDailyReachMax = Math.round(ashoka.budgetPerDay * 14.2).toLocaleString('en-IN');
+      const estMonthlySpend = (ashoka.budgetPerDay * 30).toLocaleString('en-IN');
+
+      return `
+        <!-- Case Scenario Hero Banner -->
+        <div class="rounded-2xl border ${
+          isFullyLive
+            ? 'bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 border-emerald-700/60 text-white'
+            : 'bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-indigo-800/60 text-white'
+        } p-5 sm:p-6 shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${
+                isFullyLive
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                  : 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+              }">
+                <span class="w-2 h-2 rounded-full ${isFullyLive ? 'bg-emerald-400' : 'bg-amber-400 animate-ping'}"></span>
+                ${isFullyLive ? 'CASE SCENARIO COMPLETED • ALL ADS LIVE' : 'ACTIVE CASE SCENARIO • STANDBY ACTIVATION'}
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                ${
+                  isFullyLive
+                    ? `Ashoka Group of Companies Ads Are Live at ₹${ashoka.budgetPerDay}/day!`
+                    : 'Ashoka Group of Companies — Campaign & Domain Activation'
+                }
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                ${
+                  isFullyLive
+                    ? `Instagram (${ashoka.instagram.handle}), Facebook (${ashoka.facebook.pageName}), and custom domain ${ashoka.domain.name} are active and verified with OTPs.`
+                    : `Complete the activation checklist below: set Meta Ads daily budget to ₹${ashoka.budgetPerDay}/day, switch Instagram & Facebook from Standby Mode to Active, activate custom domain ashokagroup.io, and share/verify OTPs to launch all ads.`
+                }
+              </p>
+            </div>
+
+            <!-- Readiness Progress Card -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 min-w-[240px] shrink-0">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-200">Activation Readiness</span>
+                <span class="${isFullyLive ? 'text-emerald-300' : 'text-amber-300'}">${completedSteps}/${totalSteps} Steps (${progressPct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-3">
+                <div class="h-full transition-all duration-500 rounded-full ${
+                  isFullyLive ? 'bg-emerald-400' : progressPct === 100 ? 'bg-indigo-400' : 'bg-amber-400'
+                }" style="width: ${progressPct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-300">
+                <span>Daily Budget: <strong class="text-white">₹${ashoka.budgetPerDay}/day</strong></span>
+                <span>Domain: <strong class="${isDomainReady ? 'text-emerald-300' : 'text-amber-300'}">${isDomainReady ? 'Active' : 'Inactive'}</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${
+          isFullyLive
+            ? `
+            <!-- Live Campaign Metrics Banner Once Activated -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+              <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-xs">
+                <p class="text-xs text-slate-500 font-medium">Campaign Status</p>
+                <p class="text-lg font-extrabold text-emerald-600 mt-1 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Live & Delivering
+                </p>
+                <p class="text-[11px] text-slate-400 mt-1">IG + FB + ashokagroup.io</p>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                <p class="text-xs text-slate-500 font-medium">Active Daily Budget</p>
+                <p class="text-lg font-extrabold text-slate-900 mt-1">₹${ashoka.budgetPerDay}/day</p>
+                <p class="text-[11px] text-emerald-600 font-medium mt-1">Spent today: ${ashoka.metrics.spendToday}</p>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                <p class="text-xs text-slate-500 font-medium">Live Impressions</p>
+                <p class="text-lg font-extrabold text-slate-900 mt-1">${ashoka.metrics.impressions}</p>
+                <p class="text-[11px] text-slate-400 mt-1">CTR: ${ashoka.metrics.ctr}</p>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                <p class="text-xs text-slate-500 font-medium">Link Clicks</p>
+                <p class="text-lg font-extrabold text-slate-900 mt-1">${ashoka.metrics.clicks}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Landing: ashokagroup.io</p>
+              </div>
+              <div class="col-span-2 lg:col-span-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                <p class="text-xs text-slate-500 font-medium">Verified Leads</p>
+                <p class="text-lg font-extrabold text-indigo-600 mt-1">${ashoka.metrics.leads}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Meta Instant + Web</p>
+              </div>
+            </div>
+          `
+            : ''
+        }
+
+        <!-- Step 1 & Step 2 Grid: Meta Ads Budget + Social Accounts Standby -> Active -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Step 1: Meta Ads Daily Budget Setup (₹300/day) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center border border-indigo-100">01</span>
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base">Meta Ads Daily Budget</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Configured
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                Set the daily Meta Ads spend cap for Ashoka Group of Companies across Instagram & Facebook placements.
+              </p>
+
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="ashoka-budget-input">
+                Daily Ad Spend Limit (INR / Day)
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-slate-500 font-bold text-base">₹</span>
+                <input
+                  id="ashoka-budget-input"
+                  type="number"
+                  min="100"
+                  step="50"
+                  value="${ashoka.budgetPerDay}"
+                  onchange="updateAshokaBudget(this.value)"
+                  class="w-full pl-8 pr-20 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none font-bold text-slate-900 text-base transition-all"
+                />
+                <span class="absolute right-3.5 text-xs font-semibold text-slate-400">/ day</span>
+              </div>
+
+              <!-- Quick Preset Buttons -->
+              <div class="flex items-center gap-2 mt-2.5">
+                <button onclick="updateAshokaBudget(300)" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                  ashoka.budgetPerDay === 300
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }">
+                  ₹300/day (Target)
+                </button>
+                <button onclick="updateAshokaBudget(500)" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                  ashoka.budgetPerDay === 500
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }">
+                  ₹500/day
+                </button>
+                <button onclick="updateAshokaBudget(1000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                  ashoka.budgetPerDay === 1000
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }">
+                  ₹1,000/day
+                </button>
+              </div>
+            </div>
+
+            <!-- Estimated Reach & Monthly Projection -->
+            <div class="mt-5 pt-4 border-t border-slate-100 bg-slate-50/80 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">Est. Daily Reach (Meta):</span>
+                <span class="font-bold text-slate-800">${estDailyReachMin} – ${estDailyReachMax} accounts</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">30-Day Monthly Projection:</span>
+                <span class="font-bold text-indigo-600">₹${estMonthlySpend} / month</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Social Account Connection (Standby Mode -> Active) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center border border-indigo-100">02</span>
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base">Social Channels (Standby Mode → Active)</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  isIgReady && isFbReady
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                }">
+                  ${isIgReady && isFbReady ? 'Both Connected' : 'Action Required'}
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                Switch both Instagram Business and Facebook Page Ad Account from <strong>Standby Mode</strong> to <strong>Active</strong> to authorize ad delivery.
+              </p>
+
+              <div class="space-y-3">
+                <!-- Instagram Business Account Row -->
+                <div class="p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  isIgReady ? 'bg-emerald-50/40 border-emerald-200' : 'bg-amber-50/40 border-amber-200'
+                }">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+                      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-slate-900 text-sm">Instagram Business</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          isIgReady
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }">
+                          ${isIgReady ? '● Active' : '⏸ Standby Mode'}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-0.5">${ashoka.instagram.handle} • ${ashoka.instagram.followers} followers</p>
+                    </div>
+                  </div>
+                  <button onclick="toggleSocialConnection('instagram')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                      isIgReady
+                        ? 'bg-white text-emerald-700 border border-emerald-300 hover:bg-emerald-50'
+                        : 'bg-slate-900 text-white hover:bg-indigo-600 shadow-xs'
+                    }">
+                    ${isIgReady ? 'Connected (Active)' : 'Connect & Activate'}
+                  </button>
+                </div>
+
+                <!-- Facebook Page & Ad Account Row -->
+                <div class="p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  isFbReady ? 'bg-emerald-50/40 border-emerald-200' : 'bg-amber-50/40 border-amber-200'
+                }">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+                      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-slate-900 text-sm">Facebook Page & Ad Account</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          isFbReady
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }">
+                          ${isFbReady ? '● Active' : '⏸ Standby Mode'}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-0.5">${ashoka.facebook.pageName} • ${ashoka.facebook.adAccountId}</p>
+                    </div>
+                  </div>
+                  <button onclick="toggleSocialConnection('facebook')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                      isFbReady
+                        ? 'bg-white text-emerald-700 border border-emerald-300 hover:bg-emerald-50'
+                        : 'bg-slate-900 text-white hover:bg-indigo-600 shadow-xs'
+                    }">
+                    ${isFbReady ? 'Connected (Active)' : 'Connect & Activate'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Meta Business Suite Sync</span>
+              <span class="font-semibold ${isIgReady && isFbReady ? 'text-emerald-600' : 'text-amber-600'}">
+                ${isIgReady && isFbReady ? 'Ready for ₹' + ashoka.budgetPerDay + '/day delivery' : 'Waiting for Standby release'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 & Step 4 Grid: Custom Domain Activation (ashokagroup.io) + OTP Verification Center -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Step 3: Custom Domain Activation (ashokagroup.io) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center border border-indigo-100">03</span>
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base">Custom Domain Activation</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  isDomainReady
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200'
+                }">
+                  ${isDomainReady ? 'Active (SSL Secured)' : 'Purchased — Not Active'}
+                </span>
+              </div>
+
+              <!-- Domain Display Box -->
+              <div class="p-4 rounded-xl border ${
+                isDomainReady ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'
+              } mb-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-lg ${
+                      isDomainReady ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-amber-400'
+                    } flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-mono font-bold text-slate-900 text-sm sm:text-base truncate">ashokagroup.io</p>
+                      <p class="text-[11px] text-slate-500">
+                        ${isDomainReady ? 'HTTPS / TLS 1.3 Active • Meta Verified' : 'Domain purchased • DNS records pending activation'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- DNS Records Mini Table -->
+                <div class="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5">
+                  ${ashoka.domain.dnsRecords
+                    .map(
+                      (rec) => `
+                    <div class="flex items-center justify-between text-[11px] font-mono bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70">
+                      <div class="truncate pr-2">
+                        <span class="font-bold text-indigo-600">${rec.type}</span>
+                        <span class="text-slate-500 mx-1">${rec.host}</span>
+                        <span class="text-slate-700">${rec.value}</span>
+                      </div>
+                      <span class="shrink-0 font-sans font-semibold ${rec.verified ? 'text-emerald-600' : 'text-amber-600'}">
+                        ${rec.verified ? '✓ Verified' : 'Pending'}
+                      </span>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+
+            <button onclick="activateAshokaDomain()"
+              ${isDomainReady ? 'disabled' : ''}
+              class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+                isDomainReady
+                  ? 'bg-emerald-600 text-white cursor-default'
+                  : ashoka.domain.status === 'activating'
+                  ? 'bg-indigo-400 text-white cursor-wait'
+                  : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+              }">
+              ${
+                isDomainReady
+                  ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg> ashokagroup.io Active (SSL Secured)`
+                  : ashoka.domain.status === 'activating'
+                  ? `Propagating DNS & SSL...`
+                  : `Activate Domain (ashokagroup.io)`
+              }
+            </button>
+          </div>
+
+          <!-- Step 4: OTP Verification & Sharing Workflow -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center border border-indigo-100">04</span>
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base">OTP Generation, Sharing & Verification</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="generateAndShareOTPs()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-indigo-600 text-white transition-colors flex items-center gap-1.5 shadow-xs">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    ${ashoka.otps.generated ? 'Regenerate & Share All OTPs' : 'Generate & Share OTPs'}
+                  </button>
+                  ${
+                    !areOtpsReady
+                      ? `<button onclick="verifyAllOtpsQuickly()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                          One-Click Verify All
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                Share the 6-digit security OTPs with the client/admin and confirm verification for Meta Ads, Instagram/Facebook linking, and <code class="text-indigo-600 font-semibold">ashokagroup.io</code>.
+              </p>
+
+              <!-- 3 OTP Items -->
+              <div class="space-y-3">
+                ${ashoka.otps.items
+                  .map(
+                    (otp, idx) => `
+                  <div class="p-3.5 rounded-xl border transition-all ${
+                    otp.verified ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'
+                  }">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800">${idx + 1}. ${otp.label}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Sent to: ${otp.recipient}</p>
+                      </div>
+
+                      <div class="flex items-center gap-2 shrink-0">
+                        <!-- Generated Code Pill + Share Copy Button -->
+                        <div class="inline-flex items-center bg-white border border-slate-300 rounded-lg overflow-hidden">
+                          <span class="px-2.5 py-1 font-mono text-xs font-extrabold tracking-widest ${
+                            ashoka.otps.generated ? 'text-indigo-700' : 'text-slate-400'
+                          }">
+                            ${ashoka.otps.generated ? otp.code : '••••••'}
+                          </span>
+                          <button onclick="copyTextToClipboard('${otp.code}', '${otp.label}')"
+                            title="Copy & Share OTP"
+                            class="px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border-l border-slate-200 text-[11px] font-semibold transition-colors">
+                            Share
+                          </button>
+                        </div>
+
+                        <!-- Verification Input or Verified Badge -->
+                        ${
+                          otp.verified
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                                ✓ Verified
+                              </span>`
+                            : `<div class="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  maxlength="6"
+                                  placeholder="Enter OTP"
+                                  value="${otp.enteredCode}"
+                                  oninput="updateOtpInput('${otp.id}', this.value)"
+                                  class="w-24 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-mono font-bold text-center focus:border-indigo-500 focus:ring-1 focus:ring-indigo-300 outline-none bg-white"
+                                />
+                                <button onclick="verifySingleOtp('${otp.id}')"
+                                  class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+                                  Verify
+                                </button>
+                              </div>`
+                        }
+                      </div>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">OTP Authentication Status:</span>
+              <span class="font-bold ${areOtpsReady ? 'text-emerald-600' : 'text-amber-600'}">
+                ${verifiedOtpCount} of ${ashoka.otps.items.length} OTPs Confirmed
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Master Final Launch Trigger & Live Activity Log -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Master Launch Card -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border-2 ${
+            isFullyLive ? 'border-emerald-400' : 'border-indigo-200'
+          } p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">05</span>
+                  <h3 class="font-bold text-slate-900 text-base">Final Launch — Start All Ads & Complete Process</h3>
+                </div>
+                <span class="text-xs font-bold ${isFullyLive ? 'text-emerald-600' : 'text-indigo-600'}">
+                  ${completedSteps}/${totalSteps} Ready
+                </span>
+              </div>
+
+              <!-- 5-Point Pre-Flight Pill Summary -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 my-4">
+                <div class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  isBudgetReady ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'
+                }">
+                  <span>${isBudgetReady ? '✓' : '○'}</span> Budget ₹${ashoka.budgetPerDay}/d
+                </div>
+                <div class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  isIgReady ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+                }">
+                  <span>${isIgReady ? '✓' : '⏸'}</span> Instagram Active
+                </div>
+                <div class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  isFbReady ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+                }">
+                  <span>${isFbReady ? '✓' : '⏸'}</span> Facebook Active
+                </div>
+                <div class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  isDomainReady ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
+                }">
+                  <span>${isDomainReady ? '✓' : '○'}</span> ashokagroup.io
+                </div>
+                <div class="col-span-2 sm:col-span-2 px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  areOtpsReady ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+                }">
+                  <span>${areOtpsReady ? '✓' : '○'}</span> OTPs Shared & Verified (${verifiedOtpCount}/3)
+                </div>
+              </div>
+            </div>
+
+            <button onclick="launchAshokaAds()"
+              class="w-full py-3.5 px-5 rounded-xl font-extrabold text-sm sm:text-base transition-all flex items-center justify-center gap-2.5 shadow-md ${
+                isFullyLive
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
+                  : completedSteps === totalSteps
+                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-indigo-600/25 cursor-pointer'
+                  : 'bg-slate-800 hover:bg-slate-900 text-white'
+              }">
+              ${
+                isFullyLive
+                  ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg> All Ads Live & Running — Process Completed`
+                  : `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Activate & Start All Ads (₹${ashoka.budgetPerDay}/day)`
+              }
+            </button>
+          </div>
+
+          <!-- Real-Time Workflow Activity Log -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-900 text-sm">Workflow & Activation Audit Log</h3>
+              <span class="text-[11px] text-slate-400 font-medium">Live Feed</span>
+            </div>
+            <div class="space-y-2.5 max-h-52 overflow-y-auto pr-1 flex-1">
+              ${ashoka.logs
+                .map(
+                  (log) => `
+                <div class="flex items-start gap-2.5 text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="font-mono text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded shrink-0 mt-0.5">${log.time}</span>
+                  <p class="text-slate-700 leading-relaxed">${log.text}</p>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW: OTHER CLIENT COMPANIES (ROYAL SOLAR, AAHIL, BHARAT, ETC.)
+    // =========================================================================
+    function renderStandardCompanyWorkspace(company) {
+      return `
+        <!-- Client Overview Hero -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-xl font-extrabold text-slate-900">${company.name}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  ● Active & Running
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                ${company.industry} • Platforms: <strong class="text-slate-700">${company.platforms.join(', ')}</strong>
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-right">
+                <p class="text-[11px] text-slate-500 font-medium">Daily Ad Budget</p>
+                <p class="text-base font-extrabold text-slate-900">₹${company.budgetPerDay}/day</p>
+              </div>
+              <button onclick="selectCompany('ashoka')" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors">
+                Switch to Ashoka Scenario →
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-5 border-t border-slate-100">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs text-slate-500">Spend Today</p>
+              <p class="text-lg font-extrabold text-slate-900 mt-0.5">${company.metrics.spendToday}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs text-slate-500">Impressions</p>
+              <p class="text-lg font-extrabold text-slate-900 mt-0.5">${company.metrics.impressions}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs text-slate-500">Clicks</p>
+              <p class="text-lg font-extrabold text-slate-900 mt-0.5">${company.metrics.clicks}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs text-slate-500">CTR</p>
+              <p class="text-lg font-extrabold text-emerald-600 mt-0.5">${company.metrics.ctr}</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+              <p class="text-xs text-indigo-700 font-medium">Conversions</p>
+              <p class="text-lg font-extrabold text-indigo-900 mt-0.5">${company.metrics.leads}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected Channels & Custom Domain Card -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">Instagram Business</span>
+              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Connected</span>
+            </div>
+            <p class="font-bold text-slate-900 text-sm">${company.instagram.handle}</p>
+            <p class="text-xs text-slate-500 mt-1">${company.instagram.followers} Followers • Ad Placement Active</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">Facebook Ad Account</span>
+              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Connected</span>
+            </div>
+            <p class="font-bold text-slate-900 text-sm">${company.facebook.pageName}</p>
+            <p class="text-xs text-slate-500 mt-1">ID: ${company.facebook.adAccountId}</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">Verified Domain</span>
+              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">SSL Secured</span>
+            </div>
+            <p class="font-mono font-bold text-slate-900 text-sm">${company.domain.name}</p>
+            <p class="text-xs text-slate-500 mt-1">Registrar: ${company.domain.registrar}</p>
+          </div>
+        </div>
+
+        <!-- Active Campaigns Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Running Ad Sets & Campaigns</h3>
+            <span class="text-xs text-slate-500">${(company.campaigns || []).length} Active Ad Sets</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500 border-b border-slate-200">
+                  <th class="py-3 px-5">Campaign Name</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Daily Budget</th>
+                  <th class="py-3 px-4">Results</th>
+                  <th class="py-3 px-5 text-right">Cost / Result</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${(company.campaigns || [])
+                  .map(
+                    (camp) => `
+                  <tr class="hover:bg-slate-50/80">
+                    <td class="py-3.5 px-5 font-semibold text-slate-900">${camp.name}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${camp.status}
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-4 font-medium text-slate-700">${camp.budget}</td>
+                    <td class="py-3.5 px-4 font-bold text-indigo-600">${camp.results}</td>
+                    <td class="py-3.5 px-5 text-right font-mono text-slate-600">${camp.cpl}</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. SECONDARY NAVIGATION SECTIONS (CAMPAIGNS, DOMAINS, OTPS, ANALYTICS)
+    // =========================================================================
+    function renderAllCampaignsView() {
+      const totalDailyBudget = state.companies.reduce((acc, c) => acc + c.budgetPerDay, 0);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Dealman Client Ad Accounts Directory</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Combined portfolio daily ad budget: <strong class="text-slate-800">₹${totalDailyBudget.toLocaleString('en-IN')}/day</strong></p>
+            </div>
+            <button onclick="selectCompany('ashoka')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold self-start sm:self-auto">
+              Open Ashoka Group Workspace
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500 border-b border-slate-200">
+                  <th class="py-3 px-5">Client Company</th>
+                  <th class="py-3 px-4">Ad Platforms</th>
+                  <th class="py-3 px-4">Daily Budget</th>
+                  <th class="py-3 px-4">Domain</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${state.companies
+                  .map(
+                    (c) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-4 px-5">
+                      <p class="font-bold text-slate-900">${c.name}</p>
+                      <p class="text-[11px] text-slate-500">${c.industry}</p>
+                    </td>
+                    <td class="py-4 px-4 text-slate-700">${c.platforms.join(', ')}</td>
+                    <td class="py-4 px-4 font-bold text-slate-900">₹${c.budgetPerDay}/day</td>
+                    <td class="py-4 px-4 font-mono text-slate-600">${c.domain.name}</td>
+                    <td class="py-4 px-4">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-semibold ${
+                        c.status === 'active'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      }">
+                        <span class="w-1.5 h-1.5 rounded-full ${c.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}"></span>
+                        ${c.status === 'active' ? 'Active' : 'Standby'}
+                      </span>
+                    </td>
+                    <td class="py-4 px-5 text-right">
+                      <button onclick="selectCompany('${c.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white font-semibold transition-colors">
+                        Manage
+                      </button>
+                    </td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDomainsView() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.companies
+            .map((c) => {
+              const isActive = c.domain.status === 'active';
+              return `
+                <div class="bg-white rounded-2xl border ${isActive ? 'border-slate-200' : 'border-amber-300 ring-2 ring-amber-100'} p-5 shadow-xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                        isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                      }">
+                        ${isActive ? '● Active & SSL Secured' : 'Purchased — Not Active'}
+                      </span>
+                      <span class="text-[11px] text-slate-400">${c.domain.registrar}</span>
+                    </div>
+                    <h3 class="font-mono font-extrabold text-base text-slate-900">${c.domain.name}</h3>
+                    <p class="text-xs text-slate-500 mt-1">Owner: <strong class="text-slate-700">${c.name}</strong></p>
+                  </div>
+
+                  <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-500">${isActive ? 'DNS & Meta Verified' : 'DNS A/CNAME Pending'}</span>
+                    ${
+                      c.id === 'ashoka' && !isActive
+                        ? `<button onclick="activateAshokaDomain()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Activate Now</button>`
+                        : `<button onclick="selectCompany('${c.id}')" class="text-xs font-semibold text-indigo-600 hover:underline">Open Workspace →</button>`
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderOtpsView() {
+      const ashoka = getAshoka();
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Ashoka Group of Companies — OTP Verification Center</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Generate, copy, and share client verification OTPs to complete Meta Ads & ashokagroup.io activation.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="generateAndShareOTPs()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold">
+                Generate & Share All OTPs
+              </button>
+              <button onclick="verifyAllOtpsQuickly()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                Verify All OTPs
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${ashoka.otps.items
+              .map(
+                (otp) => `
+              <div class="p-4 rounded-2xl border ${otp.verified ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider ${otp.verified ? 'text-emerald-600' : 'text-amber-600'}">
+                    ${otp.verified ? '✓ Verified' : 'Pending Verification'}
+                  </span>
+                  <h3 class="font-bold text-slate-900 text-sm mt-1">${otp.label}</h3>
+                  <p class="text-xs text-slate-500 mt-1">${otp.recipient}</p>
+                  <div class="my-4 p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+                    <span class="font-mono text-lg font-extrabold tracking-widest text-indigo-700">
+                      ${ashoka.otps.generated ? otp.code : '••••••'}
+                    </span>
+                    <button onclick="copyTextToClipboard('${otp.code}', '${otp.label}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
+                      Copy & Share
+                    </button>
+                  </div>
+                </div>
+                ${
+                  otp.verified
+                    ? `<div class="text-center py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Authenticated</div>`
+                    : `<button onclick="verifySingleOtp('${otp.id}')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Confirm & Verify OTP</button>`
+                }
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button onclick="selectCompany('ashoka')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+              Return to Ashoka Group Launch Checklist →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAnalyticsView() {
+      const totalBudget = state.companies.reduce((sum, c) => sum + c.budgetPerDay, 0);
+      const activeBudget = state.companies.filter((c) => c.status === 'active').reduce((sum, c) => sum + c.budgetPerDay, 0);
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-xs text-slate-500 font-medium">Total Portfolio Daily Cap</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">₹${totalBudget.toLocaleString('en-IN')}/day</p>
+            <p class="text-xs text-indigo-600 font-medium mt-1">Across all 6 Dealman clients</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-xs text-slate-500 font-medium">Currently Active Daily Spend</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1">₹${activeBudget.toLocaleString('en-IN')}/day</p>
+            <p class="text-xs text-slate-500 mt-1">${state.companies.filter((c) => c.status === 'active').length} of 6 companies live</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-xs text-slate-500 font-medium">Projected Monthly Agency Volume</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">₹${(totalBudget * 30).toLocaleString('en-IN')}</p>
+            <p class="text-xs text-slate-500 mt-1">30-day rolling ad spend</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-4">Daily Ad Budget Allocation by Company (INR)</h3>
+          <div class="space-y-4">
+            ${state.companies
+              .map((c) => {
+                const pct = Math.round((c.budgetPerDay / totalBudget) * 100);
+                return `
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-800">${c.name}</span>
+                        <span class="px-2 py-0.2 rounded-full text-[10px] font-semibold ${
+                          c.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                        }">${c.status === 'active' ? 'Live' : 'Standby'}</span>
+                      </div>
+                      <span class="font-bold text-slate-900">₹${c.budgetPerDay}/day (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full ${c.status === 'active' ? 'bg-indigo-600' : 'bg-amber-400'}" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMainContent() {
+      const main = document.getElementById('main-content');
+      if (state.activeSection === 'workspace') {
+        const company = getSelectedCompany();
+        if (company.id === 'ashoka') {
+          main.innerHTML = renderAshokaWorkspace(company);
+        } else {
+          main.innerHTML = renderStandardCompanyWorkspace(company);
+        }
+      } else if (state.activeSection === 'campaigns') {
+        main.innerHTML = renderAllCampaignsView();
+      } else if (state.activeSection === 'domains') {
+        main.innerHTML = renderDomainsView();
+      } else if (state.activeSection === 'otps') {
+        main.innerHTML = renderOtpsView();
+      } else if (state.activeSection === 'analytics') {
+        main.innerHTML = renderAnalyticsView();
+      }
+    }
+
+    function renderAll() {
+      renderSidebarCompanies();
+      renderTopCompanyPills();
+      renderHeaderAndNav();
+      renderMainContent();
+    }
+
+    // Initialize dashboard on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
